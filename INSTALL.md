@@ -2,19 +2,16 @@
 
 Плагин показывает в DeepSeek Harness общий расход на ИИ за сегодня в рублях — DeepSeek и Польза вместе. Строка стоит в нижнем ряду поля ввода, слева, рядом с выбором модели. По клику открывается карточка: итог, разбивка по сервисам (DeepSeek, Польза) и по каждой модели отдельно, суммы за 7 и 30 дней, курс ЦБ и вызовы, которые плагин не оценивает.
 
-## Установка из npm или GitHub
+## Установка с GitHub
 
 Нужен DeepSeek Harness `^0.3.0-rc.2`.
 
 ```sh
-# из npm
-dsh plugin --profile web add dsh-spend-cny-rub
-
-# или прямо с GitHub
+# прямо с GitHub
 dsh plugin --profile web add github:maers1789-beep/dsh-spend-meter
 ```
 
-В приложении Desktop можно также открыть **Plugins (Плагины) → Add plugin (Добавить плагин)** и указать имя пакета `dsh-spend-cny-rub`, адрес `github:maers1789-beep/dsh-spend-meter` или папку с `package.json`.
+В приложении Desktop можно также открыть **Plugins (Плагины) → Add plugin (Добавить плагин)** и указать адрес `github:maers1789-beep/dsh-spend-meter` или папку с `package.json`.
 
 ## Установка из папки
 

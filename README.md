@@ -9,14 +9,11 @@ A compact reading sits in the composer's left control row, next to the model sea
 Requires DeepSeek Harness `^0.3.0-rc.2`.
 
 ```sh
-# from npm
-dsh plugin --profile web add dsh-spend-cny-rub
-
-# or directly from GitHub
+# directly from GitHub
 dsh plugin --profile web add github:maers1789-beep/dsh-spend-meter
 ```
 
-In the Desktop app you can also use **Plugins → Add plugin** with the package name, the GitHub address, or a local checkout directory.
+In the Desktop app you can also use **Plugins → Add plugin** with the GitHub address or a local checkout directory.
 
 ## What it counts
 
