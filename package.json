@@ -1,0 +1,62 @@
+{
+  "name": "dsh-spend-cny-rub",
+  "version": "1.2.0",
+  "description": "DeepSeek and Polza spend in RUB (and CNY) for the DeepSeek Harness composer",
+  "type": "module",
+  "license": "MIT",
+  "author": "Tsarev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maers1789-beep/dsh-spend-meter.git"
+  },
+  "homepage": "https://github.com/maers1789-beep/dsh-spend-meter#readme",
+  "bugs": {
+    "url": "https://github.com/maers1789-beep/dsh-spend-meter/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cost",
+    "spend",
+    "polza",
+    "cny",
+    "rub"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "spend-core.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "INSTALL.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  }
+}

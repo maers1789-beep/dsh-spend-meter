@@ -1,0 +1,3 @@
+- insert:
+    - id: spend-meter
+      name: 'dsh-spend-cny-rub'
