@@ -1,6 +1,6 @@
 {
   "name": "dsh-spend-cny-rub",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "DeepSeek and Polza spend in RUB (and CNY) for the DeepSeek Harness composer",
   "type": "module",
   "license": "MIT",

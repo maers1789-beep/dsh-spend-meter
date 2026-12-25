@@ -4,7 +4,8 @@
  * Adds one compact reading to the composer's left control row, next to the
  * model seat: today's total spend in RUB across DeepSeek and Polza. A click
  * opens a card with the total and the per-service / per-model split, the
- * 7- and 30-day totals, the CBR rate and the routes the meter cannot price.
+ * calendar-week and calendar-month totals, the CBR rate and the routes the
+ * meter cannot price. Polza figures are actual charges from its history.
  * The Host refreshes the snapshot in the background and serves it at
  * `/spend-meter/data.json`.
  *
@@ -32,9 +33,9 @@ window.__ModuleLoader__.load({
     const ru = {
       title: 'Расходы на ИИ',
       today: 'Сегодня',
-      week: '7 дней',
-      month: '30 дней',
-      windowTitle: { today: 'Сегодня', week: 'За 7 дней', month: 'За 30 дней' },
+      week: 'Неделя',
+      month: 'Месяц',
+      windowTitle: { today: 'Сегодня', week: 'За текущую неделю', month: 'За текущий месяц' },
       total: 'Всего',
       models: 'По моделям',
       rate: 'Курс ЦБ',
@@ -45,7 +46,10 @@ window.__ModuleLoader__.load({
       unpriced: 'Вне оценки',
       calls: 'вызовов',
       close: 'Закрыть',
-      estimate: 'Оценка по токенам и ценам каталогов DeepSeek и Пользы. Точные суммы — в кабинетах.',
+      estimate: 'DeepSeek — оценка по токенам и официальным тарифам. Польза — фактические списания по API-ключу из её истории генераций.',
+      estimateFallback: 'DeepSeek — оценка по токенам и официальным тарифам. Польза — оценка по каталогу: история Пользы сейчас недоступна.',
+      polzaStale: 'История Пользы обновлялась последний раз в',
+      periodNote: 'Неделя и месяц — календарные; у Пользы они начинаются в 01:00 МСК.',
       tariffTitle: 'Тариф DeepSeek',
       tariffNow: 'сейчас',
       tariffPeak: 'пик',
@@ -65,10 +69,9 @@ window.__ModuleLoader__.load({
     /** Format one money amount with a compact, Russian-style reading. */
     function money (value) {
       const amount = Number(value) || 0
-      const digits = Math.abs(amount) >= 100 ? 0 : Math.abs(amount) >= 10 ? 1 : 2
       return new Intl.NumberFormat('ru-RU', {
-        minimumFractionDigits: digits,
-        maximumFractionDigits: digits,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }).format(amount)
     }
 
@@ -351,6 +354,7 @@ window.__ModuleLoader__.load({
       }
       const data = state.data
       const today = windowOf(data, 'today')
+      const polzaActual = data.polza?.source === 'history'
       const toggle = () => setOpen((value) => !value)
       const tariff = tariffOf(data)
       const tariffInfo = tariff !== undefined ? tariffState(tariff, Date.now()) : undefined
@@ -485,7 +489,14 @@ window.__ModuleLoader__.load({
         h('span', { style: styles.note }, rate
           ? `${ru.rate}: ${rateFormat.format(Number(rate))} ₽/¥${data.rates?.cnyRubDate ? ' · ' + data.rates.cnyRubDate : ''}`
           : ru.estimate)))
-      body.push(h('div', { key: 'estimate', style: styles.note }, ru.estimate))
+      body.push(h('div', { key: 'estimate', style: styles.note }, polzaActual ? ru.estimate : ru.estimateFallback))
+      body.push(h('div', { key: 'period-note', style: styles.note }, ru.periodNote))
+      if (polzaActual && data.polza?.stale === true) {
+        const lastSync = Number(data.polza.syncedAt) > 0
+          ? new Date(Number(data.polza.syncedAt)).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+          : ''
+        body.push(h('div', { key: 'polza-stale', style: styles.note }, `${ru.polzaStale}${lastSync ? ' ' + lastSync : ''}`))
+      }
 
       const card = h('div', {
         ref: cardRef,

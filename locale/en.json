@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AI spend in RUB and CNY",
-    "description": "Shows today's total DeepSeek and Polza spend in RUB (and CNY for DeepSeek) plus the current DeepSeek tariff (peak or off-peak). A click opens a card with the total, the per-service and per-model split, prices per million tokens, 7- and 30-day totals and the CBR rate.",
+    "description": "Shows today's total DeepSeek and Polza spend in RUB (and CNY for DeepSeek) plus the current DeepSeek tariff (peak or off-peak). Polza is actual spend of the API key from its generation history. A click opens a card with the total, the per-service and per-model split, prices per million tokens, current-week and current-month totals and the CBR rate.",
     "detail": "docs/DETAIL.md"
   }
 }

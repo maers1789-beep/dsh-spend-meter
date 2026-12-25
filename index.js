@@ -23,6 +23,14 @@ function meterOptions (config) {
     polzaProviders: settings.polzaProviders,
     polzaPrices: settings.polzaPrices,
     polzaCatalogPath: settings.polzaCatalogPath,
+    polzaUsage: settings.polzaUsage,
+    polzaBaseUrl: settings.polzaBaseUrl,
+    polzaApiKeyEnv: settings.polzaApiKeyEnv,
+    polzaHistoryDays: settings.polzaHistoryDays,
+    polzaHistoryMaxPages: settings.polzaHistoryMaxPages,
+    polzaRequestTimeoutMs: settings.polzaRequestTimeoutMs,
+    polzaHistoryCachePath: settings.polzaHistoryCachePath,
+    resolvePolzaApiKey: settings.resolvePolzaApiKey,
     utcOffsetMinutes: settings.utcOffsetMinutes,
     fixedCnyRub: settings.fixedCnyRub,
     writeSummaryFile: settings.writeSummaryFile,
@@ -41,7 +49,39 @@ function meterOptions (config) {
  */
 export function apply (ctx, config = {}) {
   const settings = config ?? {}
-  const meter = createSpendMeter(meterOptions(settings))
+  const services = {}
+  ctx.inject(['credentials'], (child) => {
+    child.effect(() => {
+      services.credentials = child.get('credentials')
+      return () => {
+        delete services.credentials
+      }
+    }, 'spend-meter: credentials')
+  })
+  /**
+   * Resolve the Polza key the same way its own plugin does: the profile's
+   * credential store first, then the launch environment. The key never enters
+   * the snapshot or the logs.
+   */
+  const resolvePolzaApiKey = async () => {
+    const name = typeof settings.polzaApiKeyEnv === 'string' && settings.polzaApiKeyEnv.trim() !== ''
+      ? settings.polzaApiKeyEnv.trim()
+      : 'POLZA_API_KEY'
+    const credentials = services.credentials ?? (typeof ctx.get === 'function' ? ctx.get('credentials') : undefined)
+    if (credentials !== undefined) {
+      try {
+        const hit = await credentials.resolve(name)
+        if (hit !== null && typeof hit === 'object' && typeof hit.value === 'string' && hit.value.trim() !== '') {
+          return hit.value.trim()
+        }
+      } catch (error) {
+        ctx.logger.warn('spend-meter: cannot read Polza key: %s', error instanceof Error ? error.message : String(error))
+      }
+    }
+    const ambient = process.env[name]
+    return typeof ambient === 'string' && ambient.trim() !== '' ? ambient.trim() : undefined
+  }
+  const meter = createSpendMeter({ ...meterOptions(settings), resolvePolzaApiKey })
   let refreshing
   const refresh = () => {
     if (refreshing !== undefined) return refreshing
