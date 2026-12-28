@@ -6,7 +6,7 @@ A compact reading sits in the composer's left control row, next to the model sea
 
 ## Install
 
-Requires DeepSeek Harness `^0.3.0-rc.2`.
+Requires DeepSeek Harness `^0.4.0-rc.1`.
 
 ```sh
 # directly from GitHub
